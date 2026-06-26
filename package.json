@@ -1,0 +1,14 @@
+{
+  "name": "21twitch",
+  "private": true,
+  "scripts": {
+    "build:packages": "pnpm --filter @21twitch/shared --filter @21twitch/core run build",
+    "dev": "pnpm build:packages && pnpm --parallel --filter @21twitch/server --filter @21twitch/overlay --filter @21twitch/admin run dev",
+    "build": "pnpm build:packages && pnpm --filter @21twitch/server --filter @21twitch/overlay --filter @21twitch/admin run build",
+    "test": "pnpm --filter @21twitch/core test && pnpm --filter @21twitch/server test",
+    "typecheck": "pnpm build:packages && pnpm -r run typecheck"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
