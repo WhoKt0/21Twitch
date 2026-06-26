@@ -1,0 +1,305 @@
+.vote-panel {
+  position: relative;
+  z-index: 3;
+  padding: 0.45rem 0.9rem 0.5rem;
+  background: var(--panel-bg);
+  border: 2px solid rgba(0, 230, 118, 0.5);
+  border-bottom: none;
+  box-shadow:
+    inset 0 0 14px rgba(0, 230, 118, 0.08),
+    0 0 10px rgba(0, 230, 118, 0.12);
+  animation: vote-enter 0.25s ease-out;
+}
+
+.vote-panel__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.35rem;
+  gap: 0.5rem;
+}
+
+.vote-panel__title {
+  font-family: var(--font-arcade);
+  font-size: 0.38rem;
+  letter-spacing: 0.1em;
+  color: var(--accent-emerald);
+}
+
+.vote-panel__timer {
+  display: flex;
+  align-items: baseline;
+  gap: 0.15rem;
+  font-family: var(--font-body);
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--accent-cyan);
+  line-height: 1;
+  text-shadow: var(--glow-soft) var(--accent-cyan);
+}
+
+.vote-panel__timer small {
+  font-size: 0.9rem;
+  opacity: 0.75;
+}
+
+.vote-panel__options {
+  display: flex;
+  gap: 0.5rem;
+  align-items: stretch;
+}
+
+.vote-card {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0.35rem 0.5rem 0.4rem;
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  background: rgba(0, 0, 0, 0.38);
+  transition:
+    flex-grow 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    flex-basis 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    padding 0.45s ease,
+    border-color 0.2s,
+    box-shadow 0.2s,
+    opacity 0.4s ease,
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.vote-card--leading {
+  border-width: 3px;
+}
+
+/* ── Resolve: winner expands and pushes the loser out ── */
+.vote-panel__options--resolved .vote-card--winner {
+  flex-grow: 8;
+  transform: scale(1.02);
+  animation: vote-winner-pop 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.vote-panel__options--resolved .vote-card--out {
+  flex-grow: 0;
+  flex-basis: 0;
+  padding-left: 0;
+  padding-right: 0;
+  border-width: 0;
+  opacity: 0;
+  transform: translateX(-16px) scale(0.85);
+}
+
+.vote-card--winner.vote-card--hit {
+  border-color: var(--danger);
+  box-shadow: 0 0 18px rgba(255, 110, 64, 0.35);
+}
+
+.vote-card--winner.vote-card--stand {
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 18px rgba(24, 255, 255, 0.32);
+}
+
+.vote-card__win {
+  position: absolute;
+  top: 50%;
+  right: 0.6rem;
+  transform: translateY(-50%);
+  font-family: var(--font-arcade);
+  font-size: 0.5rem;
+  letter-spacing: 0.08em;
+  color: var(--text-cream);
+  text-shadow: 2px 2px 0 #000;
+  animation: vote-win-tag-in 0.4s ease 0.15s both;
+}
+
+@keyframes vote-winner-pop {
+  0% {
+    transform: scale(1);
+  }
+  55% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1.02);
+  }
+}
+
+@keyframes vote-win-tag-in {
+  from {
+    opacity: 0;
+    transform: translateY(-50%) scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(-50%) scale(1);
+  }
+}
+
+.vote-panel__tie-tag {
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  color: var(--accent-gold);
+}
+
+.vote-card--hit.vote-card--leading {
+  border-color: var(--danger);
+  box-shadow:
+    inset 0 0 8px rgba(255, 110, 64, 0.15),
+    0 0 12px rgba(255, 110, 64, 0.25);
+}
+
+.vote-card--stand.vote-card--leading {
+  border-color: var(--accent-cyan);
+  box-shadow:
+    inset 0 0 8px rgba(24, 255, 255, 0.12),
+    0 0 12px rgba(24, 255, 255, 0.22);
+}
+
+.vote-card__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.25rem;
+}
+
+.vote-card__label {
+  font-family: var(--font-arcade);
+  font-size: 0.42rem;
+  letter-spacing: 0.06em;
+}
+
+.vote-card--hit .vote-card__label {
+  color: #ff8a65;
+}
+
+.vote-card--stand .vote-card__label {
+  color: var(--accent-cyan);
+}
+
+.vote-card__stats {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  font-family: var(--font-body);
+}
+
+.vote-card__count {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--text-cream);
+  line-height: 1;
+}
+
+.vote-card--leading .vote-card__count {
+  text-shadow: 0 0 8px currentColor;
+}
+
+.vote-card__pct {
+  font-size: 1.15rem;
+  color: var(--text-muted);
+  line-height: 1;
+}
+
+.vote-card--leading .vote-card__pct {
+  color: var(--text-cream);
+  font-weight: 700;
+}
+
+.vote-card__track {
+  height: 18px;
+  background: rgba(0, 0, 0, 0.55);
+  border: 2px solid rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+  image-rendering: pixelated;
+}
+
+.vote-card__fill {
+  height: 100%;
+  transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.35);
+}
+
+.vote-card__fill--hit {
+  background: linear-gradient(180deg, #ffab91 0%, var(--danger) 100%);
+}
+
+.vote-card__fill--stand {
+  background: linear-gradient(180deg, #4dd0e1 0%, #00838f 100%);
+}
+
+/* ── Vote resolution flash (replaces panel briefly) ── */
+.vote-resolve {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.9rem;
+  background: var(--panel-bg);
+  border: 2px solid;
+  border-bottom: none;
+  animation: vote-resolve-pop 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.vote-resolve__label {
+  font-family: var(--font-arcade);
+  font-size: 0.34rem;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+}
+
+.vote-resolve__action {
+  font-family: var(--font-arcade);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-shadow: 2px 2px 0 #000;
+}
+
+.vote-resolve__tie {
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  color: var(--accent-gold);
+}
+
+.vote-resolve--hit {
+  border-color: var(--danger);
+  box-shadow: 0 0 16px rgba(255, 110, 64, 0.3);
+}
+
+.vote-resolve--hit .vote-resolve__action {
+  color: #ff8a65;
+}
+
+.vote-resolve--stand {
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 16px rgba(24, 255, 255, 0.28);
+}
+
+.vote-resolve--stand .vote-resolve__action {
+  color: var(--accent-cyan);
+}
+
+@keyframes vote-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes vote-resolve-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  60% {
+    transform: scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}

@@ -54,7 +54,13 @@ pnpm --filter @21twitch/core build
 5. Enable **Shutdown source when not visible** (optional).
 6. Check **Refresh browser when scene becomes active** if needed.
 
-The overlay uses a transparent-friendly layout (see `apps/overlay/src/styles/overlay.css`).
+The overlay is a layered 1920×1080 arcade-style scene (CSS-only, theme-ready) wrapped in a lightweight neon outer frame so it blends into a stream. Components live under `apps/overlay/src/components/` (`OverlayScene`, `SceneFrame`, `SoundToggle`, `TableBackground`, `TopHud`, `DealerHand`, `CommunityHand`, `VotePanel`, `ResultBanner`, `EventEffectsLayer`, `DebugControls`). Styling uses CSS modules via `apps/overlay/src/styles/` with shared palette variables in `variables.css`. State drives rendering; live WebSocket `GAME_EVENT` messages (carrying a client `seq`) drive momentary animations (`useOverlayVisuals`) and procedural sounds (`useOverlaySounds`).
+
+### Overlay sound
+
+The overlay synthesizes all sounds procedurally with the WebAudio API (`apps/overlay/src/audio/sound-engine.ts`) — **no audio files, no copyrighted samples**. Card cues (deal/flip) are soft filtered-noise taps/riffles; outcome cues are gentle sine tones. Cues: card deal, dealer flip, vote resolve, win, lose, draw, bust, blackjack, button click.
+
+About 1s after a round is revealed, a cinematic outcome (`ResultBanner`) dims the screen and slams in a green **WIN** / red **LOSE** / neutral **DRAW** caption over animated speed lines, then fades back to the table. A small **SND/MUTED** toggle sits in the top-right frame corner; the preference is saved to `localStorage` (`21twitch.overlay.muted`). Browsers may keep audio suspended until the first user gesture; OBS Browser Source autoplays by default. Control overall volume from OBS Advanced Audio Properties for the source.
 
 ## Admin Panel
 
@@ -82,10 +88,11 @@ Open `http://localhost:3003` to:
 |----------|---------|-------------|
 | `HOST` | `0.0.0.0` | Bind host |
 | `PORT` | `3001` | HTTP/WS port |
-| `POLL_DURATION_SECONDS` | `15` | Mock vote duration |
-| `DEFAULT_ROUND_BREAK_SECONDS` | `30` | Break after round when continuous play is off |
-| `CONTINUOUS_PLAY_DELAY_SECONDS` | `3` | Auto-start delay when continuous play is on |
-| `CONTINUOUS_PLAY_ENABLED` | `true` | Auto-start next round (set `false` to disable) |
+| `POLL_DURATION_SECONDS` | `15` | Chat vote duration (min 15, configurable in admin) |
+| `VOTE_BETWEEN_VOTES_DELAY_SECONDS` | `3` | Pause after a vote before the next vote in the same round |
+| `DEFAULT_ROUND_BREAK_SECONDS` | `30` | Extra delay after result screen when continuous play is off |
+| `CONTINUOUS_PLAY_DELAY_SECONDS` | `3` | Extra delay after result screen when continuous play is on |
+| `CONTINUOUS_PLAY_ENABLED` | `true` | Use shorter restart delay (`3s` vs `30s`); both modes auto-start |
 | `OVERLAY_DEBUG_CONTROLS` | `true` | DEBUG HIT/STAND on overlay (set `false` to disable) |
 | `TIE_BREAK_POLICY` | `STAND_ON_TIE` | Vote tie-breaker (`STAND_ON_TIE`, `RANDOM_ON_TIE`, …) |
 | `THEME` | `default` | Theme id (future) |

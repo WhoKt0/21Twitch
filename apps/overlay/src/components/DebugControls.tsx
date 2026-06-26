@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import type { GamePhaseDto } from '@21twitch/shared';
 import { useOverlayApi } from '../hooks/useOverlayApi';
+import { soundEngine } from '../audio/sound-engine';
 
 interface DebugControlsProps {
   enabled: boolean;
@@ -10,8 +11,8 @@ interface DebugControlsProps {
 const DECISION_PHASES: GamePhaseDto[] = ['WAITING_FOR_PLAYER_DECISION', 'VOTING_OPEN'];
 
 /**
- * Local/dev visual testing controls only — not final Twitch viewer input.
- * Hidden unless enabled from the admin panel.
+ * LOCAL DEV ONLY — instant vote resolver for visual testing in OBS.
+ * Not intended as final Twitch viewer input. Hidden when admin disables.
  */
 export function DebugControls({ enabled, phase }: DebugControlsProps) {
   const api = useOverlayApi();
@@ -21,6 +22,8 @@ export function DebugControls({ enabled, phase }: DebugControlsProps) {
 
   const resolve = useCallback(
     async (action: 'HIT' | 'STAND') => {
+      soundEngine.unlock();
+      soundEngine.play('click');
       setDebugMessage(null);
       const result = await api.debugResolveVote(action);
       if (!result.ok) {
@@ -34,12 +37,12 @@ export function DebugControls({ enabled, phase }: DebugControlsProps) {
   if (!enabled) return null;
 
   return (
-    <footer className="debug-controls">
-      <p className="debug-controls-label">DEV / local testing only</p>
-      <div className="debug-controls-buttons">
+    <footer className="debug-layer">
+      <span className="debug-layer__tag">DEV</span>
+      <div className="debug-layer__buttons">
         <button
           type="button"
-          className="debug-btn debug-btn--hit"
+          className="debug-layer__btn debug-layer__btn--hit"
           disabled={!canAct}
           onClick={() => void resolve('HIT')}
         >
@@ -47,14 +50,14 @@ export function DebugControls({ enabled, phase }: DebugControlsProps) {
         </button>
         <button
           type="button"
-          className="debug-btn debug-btn--stand"
+          className="debug-layer__btn debug-layer__btn--stand"
           disabled={!canAct}
           onClick={() => void resolve('STAND')}
         >
           DEBUG STAND
         </button>
       </div>
-      {debugMessage && <p className="debug-controls-error">{debugMessage}</p>}
+      {debugMessage && <p className="debug-layer__msg">{debugMessage}</p>}
     </footer>
   );
 }

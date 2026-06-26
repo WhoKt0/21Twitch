@@ -58,6 +58,8 @@ export type TieBreakPolicyDto =
 
 export interface ServerConfigDto {
   pollDurationSeconds: number;
+  /** Pause after a vote ends before the next vote in the same round starts. */
+  voteBetweenVotesDelaySeconds: number;
   defaultRoundBreakSeconds: number;
   continuousPlayDelaySeconds: number;
   continuousPlayEnabled: boolean;
@@ -79,6 +81,10 @@ export interface PublicGameStateDto {
   dealerHand: HandDto;
   result: RoundResultDto | null;
   message: string | null;
+  /** Epoch ms when the next round auto-starts (null if not scheduled). */
+  nextRoundStartsAt: number | null;
+  /** Seconds until next round auto-start (null if not scheduled). */
+  nextRoundStartsInSeconds: number | null;
 }
 
 export interface VoteOptionDto {

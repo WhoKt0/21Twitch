@@ -1,0 +1,68 @@
+:root {
+  /* Base palette — Balatro-inspired arcade, original */
+  --bg-void: #07050f;
+  --bg-purple: #120a1e;
+  --bg-emerald: #0a2e28;
+  --accent-magenta: #e040fb;
+  --accent-cyan: #18ffff;
+  --accent-gold: #ffd54f;
+  --accent-emerald: #00e676;
+  --danger: #ff6e40;
+  --text-cream: #fff8e7;
+  --text-muted: #b8a9c9;
+
+  /* Panels */
+  --panel-bg: rgba(12, 8, 24, 0.82);
+  --panel-border: rgba(224, 64, 251, 0.45);
+  --panel-glow: rgba(24, 255, 255, 0.15);
+
+  /* Cards */
+  --card-face: #f5ecd7;
+  --card-face-shadow: #c4b59a;
+  --card-red: #c62828;
+  --card-black: #1a1423;
+  --card-back-1: #1a0f2e;
+  --card-back-2: #2d1b4e;
+
+  /* Typography */
+  --font-arcade: 'Press Start 2P', monospace;
+  --font-body: 'VT323', 'Segoe UI', monospace;
+  --font-ui: 'VT323', system-ui, sans-serif;
+
+  /* Glow intensities */
+  --glow-soft: 0 0 12px;
+  --glow-med: 0 0 24px;
+  --glow-hard: 0 0 40px;
+
+  /* Cards — layout tokens */
+  --card-w-dealer: 5.75rem;
+  --card-h-dealer: 8.35rem;
+  --card-w-community: 6.75rem;
+  --card-h-community: 9.75rem;
+  --deal-origin-y: -130px;
+
+  --overlay-bg: transparent;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--overlay-bg);
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--font-ui);
+  color: var(--text-cream);
+  font-size: 20px;
+  -webkit-font-smoothing: antialiased;
+}

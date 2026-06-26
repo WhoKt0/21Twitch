@@ -1,0 +1,64 @@
+/* Dev-only — compact strip attached below vote panel */
+.debug-layer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.65rem;
+  background: rgba(30, 0, 45, 0.75);
+  border: 2px dashed rgba(224, 64, 251, 0.45);
+  border-top: 1px dashed rgba(224, 64, 251, 0.3);
+}
+
+.debug-layer__tag {
+  font-family: var(--font-arcade);
+  font-size: 0.28rem;
+  letter-spacing: 0.12em;
+  color: rgba(224, 64, 251, 0.75);
+  white-space: nowrap;
+}
+
+.debug-layer__buttons {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.debug-layer__btn {
+  font-family: var(--font-arcade);
+  font-size: 0.32rem;
+  padding: 0.3rem 0.5rem;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  border: 2px solid;
+  background: rgba(0, 0, 0, 0.5);
+  color: var(--text-cream);
+  transition: opacity 0.15s;
+}
+
+.debug-layer__btn:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.debug-layer__btn:disabled {
+  opacity: 0.28;
+  cursor: not-allowed;
+}
+
+.debug-layer__btn--hit {
+  border-color: var(--danger);
+  color: #ffab91;
+}
+
+.debug-layer__btn--stand {
+  border-color: var(--accent-cyan);
+  color: var(--accent-cyan);
+}
+
+.debug-layer__msg {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  color: #ffab91;
+  max-width: 200px;
+  text-align: center;
+}

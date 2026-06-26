@@ -34,15 +34,24 @@ const DEFAULT_SETTINGS: AppSettingsDto = {
 
 const RECONNECT_MS = 2000;
 
+/** Capped event log size — enough to never drop unprocessed live events. */
+const MAX_EVENTS = 40;
+
+/** Live game event with a monotonic client sequence so consumers never reprocess. */
+export interface OverlayEvent extends GameEventDto {
+  seq: number;
+}
+
 export function useGameSocket() {
   const [gameState, setGameState] = useState<PublicGameStateDto | null>(null);
   const [voteState, setVoteState] = useState<VoteStateDto>(EMPTY_VOTE);
   const [settings, setSettings] = useState<AppSettingsDto>(DEFAULT_SETTINGS);
-  const [events, setEvents] = useState<GameEventDto[]>([]);
+  const [events, setEvents] = useState<OverlayEvent[]>([]);
   const [connected, setConnected] = useState(false);
   const [lastError, setLastError] = useState<string | null>(null);
   const socketRef = useRef<WebSocket | null>(null);
   const reconnectAttemptRef = useRef(0);
+  const eventSeqRef = useRef(0);
 
   useEffect(() => {
     let disposed = false;
@@ -89,7 +98,9 @@ export function useGameSocket() {
           },
           onVoteUpdate: setVoteState,
           onGameEvent: (event) => {
-            setEvents((prev) => [...prev.slice(-19), event]);
+            eventSeqRef.current += 1;
+            const seq = eventSeqRef.current;
+            setEvents((prev) => [...prev.slice(-(MAX_EVENTS - 1)), { ...event, seq }]);
           },
           onError: (_code, errorMessage) => {
             setLastError(errorMessage);

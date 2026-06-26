@@ -4,6 +4,7 @@ export interface ServerConfig {
   host: string;
   port: number;
   pollDurationSeconds: number;
+  voteBetweenVotesDelaySeconds: number;
   defaultRoundBreakSeconds: number;
   continuousPlayDelaySeconds: number;
   continuousPlayEnabled: boolean;
@@ -26,6 +27,7 @@ export function loadConfig(): ServerConfig {
     host: process.env.HOST ?? '0.0.0.0',
     port: Number(process.env.PORT ?? 3001),
     pollDurationSeconds: Number(process.env.POLL_DURATION_SECONDS ?? 15),
+    voteBetweenVotesDelaySeconds: Number(process.env.VOTE_BETWEEN_VOTES_DELAY_SECONDS ?? 3),
     defaultRoundBreakSeconds: Number(process.env.DEFAULT_ROUND_BREAK_SECONDS ?? 30),
     continuousPlayDelaySeconds: Number(process.env.CONTINUOUS_PLAY_DELAY_SECONDS ?? 3),
     continuousPlayEnabled: process.env.CONTINUOUS_PLAY_ENABLED !== 'false',
@@ -46,6 +48,7 @@ export function toAppSettingsDto(config: ServerConfig): AppSettingsDto {
 export function toServerConfigDto(config: ServerConfig): ServerConfigDto {
   return {
     pollDurationSeconds: config.pollDurationSeconds,
+    voteBetweenVotesDelaySeconds: config.voteBetweenVotesDelaySeconds,
     defaultRoundBreakSeconds: config.defaultRoundBreakSeconds,
     continuousPlayDelaySeconds: config.continuousPlayDelaySeconds,
     continuousPlayEnabled: config.continuousPlayEnabled,

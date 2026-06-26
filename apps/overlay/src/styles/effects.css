@@ -1,0 +1,82 @@
+.fx-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.fx-layer__flash {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+.fx-layer--player-bust .fx-layer__flash {
+  background: rgba(255, 23, 68, 0.22);
+  animation: fx-flash-punch 0.38s ease-out;
+}
+
+.fx-layer--win .fx-layer__flash,
+.fx-layer--blackjack .fx-layer__flash {
+  background: rgba(255, 213, 79, 0.14);
+  animation: fx-flash-punch 0.35s ease-out;
+}
+
+.fx-layer--lose .fx-layer__flash {
+  background: rgba(255, 110, 64, 0.14);
+  animation: fx-flash-punch 0.35s ease-out;
+}
+
+.fx-layer--draw .fx-layer__flash {
+  background: rgba(144, 164, 174, 0.12);
+  animation: fx-flash-punch 0.35s ease-out;
+}
+
+.fx-layer--dealer-reveal .fx-layer__flash {
+  background: rgba(24, 255, 255, 0.08);
+  animation: fx-flash-punch 0.28s ease-out;
+}
+
+.fx-layer__particles {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  width: 0;
+  height: 0;
+}
+
+.fx-layer__pixel {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: var(--accent-gold);
+  opacity: 0;
+  animation: fx-pixel-burst 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: calc(var(--i) * 0.025s);
+  transform: rotate(calc(var(--i) * 45deg)) translateY(0);
+}
+
+.fx-layer--player-bust .fx-layer__pixel {
+  background: var(--danger);
+}
+
+@keyframes fx-flash-punch {
+  0% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes fx-pixel-burst {
+  0% {
+    opacity: 1;
+    transform: rotate(calc(var(--i) * 45deg)) translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(calc(var(--i) * 45deg)) translateY(-48px) scale(0.4);
+  }
+}

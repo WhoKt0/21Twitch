@@ -37,6 +37,8 @@ export function mapPublicState(state: PublicGameState): PublicGameStateDto {
     },
     result: state.result,
     message: state.message,
+    nextRoundStartsAt: null,
+    nextRoundStartsInSeconds: null,
   };
 }
 

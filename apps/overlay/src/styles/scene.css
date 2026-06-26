@@ -1,0 +1,370 @@
+/* Scene shell — 1920×1080 friendly, layered */
+.overlay-scene {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  max-width: 1920px;
+  max-height: 1080px;
+  margin: 0 auto;
+  overflow: hidden;
+  background: var(--bg-void);
+}
+
+.overlay-scene--loading {
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at center, var(--bg-purple) 0%, var(--bg-void) 70%);
+}
+
+.loading-pill {
+  padding: 0.75rem 1.5rem;
+  font-family: var(--font-arcade);
+  font-size: 0.55rem;
+  letter-spacing: 0.08em;
+  color: var(--accent-cyan);
+  border: 3px solid var(--panel-border);
+  background: var(--panel-bg);
+  box-shadow: var(--glow-med) var(--accent-magenta);
+  animation: pulse-glow 1.5s ease-in-out infinite;
+}
+
+/* ── Table background layer ── */
+.table-background {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 75% 50% at 50% 58%, rgba(0, 80, 60, 0.38) 0%, transparent 62%),
+    linear-gradient(180deg, var(--bg-purple) 0%, #0a0614 40%, var(--bg-void) 100%);
+}
+
+.table-background__vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 42%, rgba(0, 0, 0, 0.75) 100%);
+  pointer-events: none;
+}
+
+.table-background__spotlight {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  width: 62%;
+  height: 42%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(ellipse, rgba(224, 64, 251, 0.1) 0%, rgba(0, 230, 118, 0.08) 40%, transparent 72%);
+}
+
+.table-background__grid {
+  position: absolute;
+  inset: 0;
+  opacity: 0.04;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.5) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.5) 1px, transparent 1px);
+  background-size: 32px 32px;
+  image-rendering: pixelated;
+}
+
+.table-background__felt {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: 12%;
+  bottom: 13%;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 213, 79, 0.16);
+  background:
+    radial-gradient(ellipse 72% 62% at 50% 40%, rgba(0, 72, 58, 0.42) 0%, transparent 70%),
+    linear-gradient(180deg, rgba(22, 13, 36, 0.72) 0%, rgba(8, 6, 18, 0.86) 100%);
+  box-shadow:
+    inset 0 0 0 2px rgba(224, 64, 251, 0.07),
+    inset 0 0 90px rgba(0, 0, 0, 0.55),
+    inset 0 0 46px rgba(0, 230, 118, 0.05),
+    0 0 36px rgba(224, 64, 251, 0.05);
+}
+
+/* Ambient glow layer */
+.table-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(ellipse 48% 36% at 50% 62%, rgba(224, 64, 251, 0.07) 0%, transparent 68%);
+  mix-blend-mode: screen;
+}
+
+/* UI layer — inset to sit inside the outer frame */
+.scene-ui {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 1.4rem 2.6rem 1.1rem;
+  gap: 0.35rem;
+}
+
+/* Playfield — hands packed toward bottom, community focal */
+.playfield {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 0;
+  padding-bottom: 0.35rem;
+  /* Virtual shoe / deal origin — top-center of playfield */
+  --deal-origin-y: -120px;
+}
+
+.playfield__dealer {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  max-width: 720px;
+}
+
+.playfield__community {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  max-width: 920px;
+}
+
+.playfield__divider {
+  display: flex;
+  justify-content: center;
+  flex: 0 0 auto;
+  margin: -0.1rem 0;
+  opacity: 0.55;
+}
+
+.playfield__divider-gem {
+  display: block;
+  width: 200px;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--accent-cyan), var(--accent-gold), transparent);
+  box-shadow: 0 0 8px var(--accent-cyan);
+}
+
+/* Bottom dock — vote + debug attached */
+.scene-bottom {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin-top: auto;
+}
+
+/* Hand zones — cohesive neon "card trays" */
+.hand-zone {
+  position: relative;
+  padding: 0.45rem 1.4rem 0.7rem;
+  border-radius: 14px;
+  border: 2px solid transparent;
+  transition: border-color 0.25s, box-shadow 0.25s, transform 0.4s;
+}
+
+/* Glowing rail the cards rest on */
+.hand-zone::after {
+  content: '';
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: 0.42rem;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--zone-accent, rgba(255, 255, 255, 0.4)), transparent);
+  opacity: 0.45;
+}
+
+.hand-zone--dealer {
+  --zone-accent: var(--accent-cyan);
+  width: 100%;
+  padding: 0.4rem 1.4rem 0.6rem;
+  background: linear-gradient(180deg, rgba(10, 26, 34, 0.55) 0%, rgba(6, 14, 22, 0.32) 100%);
+  border-color: rgba(24, 255, 255, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.hand-zone--dealer.hand-zone--active {
+  border-color: rgba(24, 255, 255, 0.5);
+  box-shadow:
+    inset 0 0 18px rgba(24, 255, 255, 0.08),
+    0 0 20px rgba(24, 255, 255, 0.18);
+}
+
+.hand-zone--community {
+  --zone-accent: var(--accent-gold);
+  padding: 0.5rem 1.6rem 0.85rem;
+  background: linear-gradient(180deg, rgba(30, 14, 40, 0.6) 0%, rgba(14, 8, 22, 0.38) 100%);
+  border-color: rgba(224, 64, 251, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 8px 24px rgba(0, 0, 0, 0.4),
+    0 0 18px rgba(224, 64, 251, 0.08);
+}
+
+.hand-zone--community.hand-zone--active {
+  border-color: rgba(224, 64, 251, 0.6);
+  box-shadow:
+    inset 0 0 22px rgba(224, 64, 251, 0.12),
+    0 0 28px rgba(224, 64, 251, 0.22);
+}
+
+/* Punchy one-shot pulse the moment a hand takes its turn */
+.hand-zone--active {
+  animation: hand-activate 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes hand-activate {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.025);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.hand-zone__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.45rem;
+}
+
+.hand-zone__header--dealer {
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  margin-bottom: 0.4rem;
+}
+
+.hand-zone__label {
+  margin: 0;
+  display: inline-block;
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-family: var(--font-arcade);
+  font-size: 0.4rem;
+  letter-spacing: 0.14em;
+  color: var(--text-muted);
+}
+
+.hand-zone--dealer .hand-zone__label {
+  font-size: 0.38rem;
+  color: rgba(180, 245, 255, 0.9);
+  border-color: rgba(24, 255, 255, 0.22);
+}
+
+.hand-zone--community .hand-zone__label {
+  font-size: 0.5rem;
+  color: var(--accent-gold);
+  border-color: rgba(255, 213, 79, 0.3);
+  text-shadow: 0 0 8px rgba(255, 213, 79, 0.4);
+}
+
+.hand-zone__score {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+}
+
+.hand-zone--community .hand-zone__score-value {
+  font-size: 2.35rem;
+}
+
+.hand-zone__score-value {
+  font-family: var(--font-body);
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--accent-gold);
+  text-shadow: 2px 2px 0 #000;
+}
+
+.hand-zone__score--bump .hand-zone__score-value {
+  animation: score-bump 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  color: var(--accent-cyan);
+}
+
+.hand-zone__soft {
+  font-size: 0.8rem;
+  color: var(--accent-emerald);
+  text-transform: uppercase;
+}
+
+.hand-zone__cards {
+  display: flex;
+  gap: 0.6rem;
+  min-height: 6.5rem;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.hand-zone--dealer .hand-zone__cards {
+  min-height: 5.75rem;
+}
+
+.hand-zone__cards--dominant {
+  min-height: 8.5rem;
+}
+
+.overlay-scene--bust {
+  animation: bust-shake 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.overlay-scene--bust .hand-zone--community {
+  border-color: rgba(255, 110, 64, 0.7);
+  box-shadow: 0 0 24px rgba(255, 110, 64, 0.35);
+}
+
+@keyframes pulse-glow {
+  0%,
+  100% {
+    opacity: 0.7;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes score-bump {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes bust-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-6px);
+  }
+  50% {
+    transform: translateX(6px);
+  }
+  75% {
+    transform: translateX(-3px);
+  }
+}

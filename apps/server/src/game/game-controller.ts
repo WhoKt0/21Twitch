@@ -7,6 +7,7 @@ import type {
   ServerConfigDto,
   WsMessage,
 } from '@21twitch/shared';
+import { getRoundEndVisualDurationMs } from '@21twitch/shared';
 import type { ServerConfig } from '../config/index.js';
 import { toAppSettingsDto, toServerConfigDto } from '../config/index.js';
 import {
@@ -33,6 +34,10 @@ export class GameController {
   private clients = new Set<WebSocket>();
   private config: ServerConfig;
   private roundBreakTimer: ReturnType<typeof setTimeout> | null = null;
+  private voteOpenTimer: ReturnType<typeof setTimeout> | null = null;
+  private votesStartedThisRound = 0;
+  private dealerRevealedThisRound = false;
+  private nextRoundStartsAt: number | null = null;
 
   constructor(config: ServerConfig, voteProvider: VoteProvider = new MockVoteService()) {
     this.config = config;
@@ -46,14 +51,26 @@ export class GameController {
       this.broadcastState();
 
       if (event.type === 'ROUND_FINISHED') {
+        this.clearVoteOpenTimer();
         this.scheduleRoundBreak();
+      }
+
+      if (event.type === 'ROUND_STARTED') {
+        this.votesStartedThisRound = 0;
+        this.dealerRevealedThisRound = false;
+        this.nextRoundStartsAt = null;
+        this.clearVoteOpenTimer();
+      }
+
+      if (event.type === 'DEALER_REVEALED') {
+        this.dealerRevealedThisRound = true;
       }
 
       if (
         event.type === 'PHASE_CHANGED' &&
         event.payload.phase === 'WAITING_FOR_PLAYER_DECISION'
       ) {
-        this.openVoting();
+        this.scheduleOpenVoting();
       }
     });
 
@@ -82,8 +99,19 @@ export class GameController {
       }
     }
     if (partial.pollDurationSeconds !== undefined) {
-      if (partial.pollDurationSeconds < 5 || partial.pollDurationSeconds > 300) {
-        return apiError('INVALID_INPUT', 'pollDurationSeconds must be between 5 and 300');
+      if (partial.pollDurationSeconds < 15 || partial.pollDurationSeconds > 300) {
+        return apiError('INVALID_INPUT', 'pollDurationSeconds must be between 15 and 300');
+      }
+    }
+    if (partial.voteBetweenVotesDelaySeconds !== undefined) {
+      if (
+        partial.voteBetweenVotesDelaySeconds < 1 ||
+        partial.voteBetweenVotesDelaySeconds > 120
+      ) {
+        return apiError(
+          'INVALID_INPUT',
+          'voteBetweenVotesDelaySeconds must be between 1 and 120',
+        );
       }
     }
 
@@ -111,9 +139,20 @@ export class GameController {
   }
 
   getSnapshot(): GameSnapshotDto {
-    return assertPublicSnapshot(
+    const snapshot = assertPublicSnapshot(
       buildSnapshot(this.engine, this.voteProvider, toAppSettingsDto(this.config)),
     );
+    return {
+      ...snapshot,
+      gameState: {
+        ...snapshot.gameState,
+        nextRoundStartsAt: this.nextRoundStartsAt,
+        nextRoundStartsInSeconds:
+          this.nextRoundStartsAt != null
+            ? Math.max(0, Math.ceil((this.nextRoundStartsAt - Date.now()) / 1000))
+            : null,
+      },
+    };
   }
 
   private syncStateTo(socket: WebSocket): void {
@@ -169,6 +208,10 @@ export class GameController {
 
   startRound(): ApiResponse<GameSnapshotDto> {
     this.clearRoundBreakTimer();
+    this.clearVoteOpenTimer();
+    this.votesStartedThisRound = 0;
+    this.dealerRevealedThisRound = false;
+    this.nextRoundStartsAt = null;
     this.voteProvider.reset();
 
     if (isRoundInProgress(this.engine.getPublicState().phase)) {
@@ -191,6 +234,10 @@ export class GameController {
 
   resetGame(): ApiResponse<GameSnapshotDto> {
     this.clearRoundBreakTimer();
+    this.clearVoteOpenTimer();
+    this.votesStartedThisRound = 0;
+    this.dealerRevealedThisRound = false;
+    this.nextRoundStartsAt = null;
     this.voteProvider.reset();
     this.engine.resetGame();
     this.broadcastState();
@@ -277,6 +324,40 @@ export class GameController {
     return apiSuccess(this.getSnapshot());
   }
 
+  private scheduleOpenVoting(): void {
+    if (this.engine.getPublicState().phase !== 'WAITING_FOR_PLAYER_DECISION') {
+      return;
+    }
+
+    if (this.voteProvider.getVoteState().active) {
+      return;
+    }
+
+    this.clearVoteOpenTimer();
+
+    const delayMs =
+      this.votesStartedThisRound > 0
+        ? this.config.voteBetweenVotesDelaySeconds * 1000
+        : 0;
+
+    if (delayMs > 0) {
+      console.info(
+        '[GameController] scheduling next vote',
+        `delaySeconds=${this.config.voteBetweenVotesDelaySeconds}`,
+      );
+    }
+
+    if (delayMs <= 0) {
+      this.openVoting();
+      return;
+    }
+
+    this.voteOpenTimer = setTimeout(() => {
+      this.voteOpenTimer = null;
+      this.openVoting();
+    }, delayMs);
+  }
+
   private openVoting(): void {
     if (this.engine.getPublicState().phase !== 'WAITING_FOR_PLAYER_DECISION') {
       return;
@@ -298,6 +379,7 @@ export class GameController {
 
     this.broadcastState();
 
+    this.votesStartedThisRound += 1;
     this.voteProvider.startVote(
       [...VOTE_OPTIONS],
       this.config.pollDurationSeconds,
@@ -330,31 +412,53 @@ export class GameController {
     this.clearRoundBreakTimer();
     this.voteProvider.cancelVote();
     this.engine.enterCooldown();
-    this.broadcastState();
 
-    const delaySeconds = this.config.continuousPlayEnabled
-      ? this.config.continuousPlayDelaySeconds
-      : this.config.defaultRoundBreakSeconds;
+    const state = this.engine.getPublicState();
+    const visualMs = getRoundEndVisualDurationMs({
+      hasDealerReveal: this.dealerRevealedThisRound,
+      dealerExtraHits: Math.max(0, state.dealerHand.cards.length - 2),
+      isImmediateBust: state.result === 'PLAYER_BUST',
+    });
+
+    const restartDelayMs =
+      (this.config.continuousPlayEnabled
+        ? this.config.continuousPlayDelaySeconds
+        : this.config.defaultRoundBreakSeconds) * 1000;
+
+    const totalMs = visualMs + restartDelayMs;
+    this.nextRoundStartsAt = Date.now() + totalMs;
+
+    console.info('[GameController] scheduling next round', {
+      visualMs,
+      restartDelayMs,
+      totalMs,
+      continuousPlay: this.config.continuousPlayEnabled,
+    });
+
+    this.broadcastState();
 
     this.roundBreakTimer = setTimeout(() => {
       this.roundBreakTimer = null;
+      this.nextRoundStartsAt = null;
 
-      if (this.config.continuousPlayEnabled) {
-        if (!isRoundInProgress(this.engine.getPublicState().phase)) {
-          this.startRound();
-        }
-        return;
+      if (!isRoundInProgress(this.engine.getPublicState().phase)) {
+        this.startRound();
       }
-
-      this.engine.resetGame();
-      this.broadcastState();
-    }, delaySeconds * 1000);
+    }, totalMs);
   }
 
   clearRoundBreakTimer(): void {
     if (this.roundBreakTimer) {
       clearTimeout(this.roundBreakTimer);
       this.roundBreakTimer = null;
+    }
+    this.nextRoundStartsAt = null;
+  }
+
+  private clearVoteOpenTimer(): void {
+    if (this.voteOpenTimer) {
+      clearTimeout(this.voteOpenTimer);
+      this.voteOpenTimer = null;
     }
   }
 

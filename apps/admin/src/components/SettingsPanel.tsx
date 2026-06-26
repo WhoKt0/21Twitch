@@ -4,6 +4,7 @@ import { useAdminApi } from '../hooks/useAdminApi';
 
 const DEFAULT_CONFIG: ServerConfigDto = {
   pollDurationSeconds: 15,
+  voteBetweenVotesDelaySeconds: 3,
   defaultRoundBreakSeconds: 30,
   continuousPlayDelaySeconds: 3,
   continuousPlayEnabled: true,
@@ -47,6 +48,40 @@ export function SettingsPanel() {
       <h2>Settings</h2>
       <div className="settings-grid">
         <label>
+          Vote duration (seconds)
+          <input
+            type="number"
+            min={15}
+            max={300}
+            value={config.pollDurationSeconds}
+            disabled={saving}
+            onChange={(e) => {
+              const value = Number(e.target.value);
+              setConfig((prev) => ({ ...prev, pollDurationSeconds: value }));
+            }}
+            onBlur={() => void saveConfig(config)}
+          />
+        </label>
+        <p className="hint">Chat vote timer per decision. Minimum 15 seconds.</p>
+        <label>
+          Pause between votes (seconds)
+          <input
+            type="number"
+            min={1}
+            max={120}
+            value={config.voteBetweenVotesDelaySeconds}
+            disabled={saving}
+            onChange={(e) => {
+              const value = Number(e.target.value);
+              setConfig((prev) => ({ ...prev, voteBetweenVotesDelaySeconds: value }));
+            }}
+            onBlur={() => void saveConfig(config)}
+          />
+        </label>
+        <p className="hint">
+          After HIT, wait this long before the next vote countdown starts (default 3s).
+        </p>
+        <label>
           Round break delay (seconds)
           <input
             type="number"
@@ -75,8 +110,9 @@ export function SettingsPanel() {
           Безостановочный режим / Continuous play
         </label>
         <p className="hint">
-          Continuous play: next round auto-starts after {config.continuousPlayDelaySeconds}s.
-          When off, rounds return to idle after {config.defaultRoundBreakSeconds}s break.
+          Continuous play ON: next round auto-starts after the result screen finishes +{' '}
+          {config.continuousPlayDelaySeconds}s. Continuous play OFF: next round auto-starts after
+          the result screen finishes + {config.defaultRoundBreakSeconds}s break.
         </p>
         <label className="checkbox">
           <input

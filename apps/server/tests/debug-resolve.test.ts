@@ -8,6 +8,7 @@ function createTestConfig(overrides: Partial<ServerConfig> = {}): ServerConfig {
     host: '127.0.0.1',
     port: 3001,
     pollDurationSeconds: 15,
+    voteBetweenVotesDelaySeconds: 3,
     defaultRoundBreakSeconds: 30,
     continuousPlayDelaySeconds: 3,
     continuousPlayEnabled: true,
@@ -80,7 +81,17 @@ describe('debugResolveVote', () => {
       voteService,
     );
 
-    controller.startRound();
+    let ready = false;
+    for (let attempt = 0; attempt < 30; attempt += 1) {
+      controller.resetGame();
+      controller.startRound();
+      if (voteService.getVoteState().active) {
+        ready = true;
+        break;
+      }
+    }
+    expect(ready).toBe(true);
+
     const result = controller.debugResolveVote('STAND');
     expect(result.ok).toBe(true);
     expect(voteService.getVoteState().resolvedAction).toBe('STAND');

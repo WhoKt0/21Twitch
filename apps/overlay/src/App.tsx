@@ -1,37 +1,33 @@
 import { useGameSocket } from './hooks/useGameSocket';
-import { DealerArea } from './components/DealerArea';
-import { PlayerArea } from './components/PlayerArea';
-import { PhaseIndicator } from './components/PhaseIndicator';
-import { VotePanel } from './components/VotePanel';
-import { ResultBanner } from './components/ResultBanner';
-import { DebugControls } from './components/DebugControls';
+import { useOverlayVisuals } from './hooks/useOverlayVisuals';
+import { useOverlaySounds } from './hooks/useOverlaySounds';
+import { useMuted } from './hooks/useMuted';
+import { OverlayScene } from './components/OverlayScene';
 
 export function App() {
-  const { gameState, voteState, settings, connected } = useGameSocket();
+  const { gameState, voteState, settings, events, connected } = useGameSocket();
+  const visuals = useOverlayVisuals(gameState, events);
+  const [muted, toggleMuted] = useMuted();
+
+  useOverlaySounds(events, gameState, muted);
 
   if (!gameState) {
     return (
-      <div className="overlay">
-        <div className="status-pill">{connected ? 'Loading…' : 'Connecting…'}</div>
+      <div className="overlay-scene overlay-scene--loading">
+        <div className="loading-pill">{connected ? 'SYNCING TABLE…' : 'CONNECTING…'}</div>
       </div>
     );
   }
 
   return (
-    <div className="overlay">
-      <header className="overlay-header">
-        <h1 className="game-title">Community 21</h1>
-        <PhaseIndicator phase={gameState.phase} connected={connected} />
-      </header>
-
-      <main className="table-layout">
-        <DealerArea hand={gameState.dealerHand} />
-        <PlayerArea hand={gameState.playerHand} />
-      </main>
-
-      <VotePanel voteState={voteState} phase={gameState.phase} />
-      <ResultBanner result={gameState.result} phase={gameState.phase} />
-      <DebugControls enabled={settings.overlayDebugControlsEnabled} phase={gameState.phase} />
-    </div>
+    <OverlayScene
+      gameState={gameState}
+      voteState={voteState}
+      settings={settings}
+      connected={connected}
+      visuals={visuals}
+      muted={muted}
+      onToggleMuted={toggleMuted}
+    />
   );
 }

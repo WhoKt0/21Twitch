@@ -1,0 +1,199 @@
+/* ── Cinematic round outcome (WIN / LOSE / DRAW) ── */
+.outcome {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.outcome--win {
+  --oc: #00e676;
+  --oc-deep: #00b25a;
+}
+
+.outcome--lose {
+  --oc: #ff1f4b;
+  --oc-deep: #c1102f;
+}
+
+.outcome--draw {
+  --oc: #4dd0e1;
+  --oc-deep: #2b9aa8;
+}
+
+/* Screen darken */
+.outcome__dim {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.82) 100%);
+  animation: outcome-dim-in 0.45s ease both;
+}
+
+/* Diagonal anime-style speed lines, tinted to the outcome */
+.outcome__lines {
+  position: absolute;
+  inset: -25%;
+  color: var(--oc);
+  opacity: 0;
+  mix-blend-mode: screen;
+  -webkit-mask-image: radial-gradient(ellipse 60% 50% at center, transparent 24%, #000 70%);
+  mask-image: radial-gradient(ellipse 60% 50% at center, transparent 24%, #000 70%);
+}
+
+.outcome__lines--a {
+  background: repeating-linear-gradient(
+    66deg,
+    transparent 0 16px,
+    currentColor 16px 18px
+  );
+  animation:
+    outcome-lines-in 0.5s ease 0.1s both,
+    outcome-lines-drift-a 7s linear infinite;
+}
+
+.outcome__lines--b {
+  background: repeating-linear-gradient(
+    -66deg,
+    transparent 0 22px,
+    currentColor 22px 23px
+  );
+  animation:
+    outcome-lines-in 0.5s ease 0.18s both,
+    outcome-lines-drift-b 9s linear infinite;
+}
+
+.outcome__content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  text-align: center;
+}
+
+.outcome__headline {
+  position: relative;
+  font-family: var(--font-arcade);
+  font-size: clamp(1.6rem, 6vw, 3.6rem);
+  letter-spacing: 0.08em;
+  color: var(--oc);
+  text-shadow:
+    4px 4px 0 #000,
+    0 0 18px var(--oc),
+    0 0 38px var(--oc-deep);
+  animation:
+    outcome-slam 0.45s cubic-bezier(0.18, 1.4, 0.4, 1) both,
+    outcome-pulse 1.6s ease-in-out 0.5s infinite;
+}
+
+/* Decorative flanking lines beside the headline */
+.outcome__headline::before,
+.outcome__headline::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: clamp(40px, 12vw, 150px);
+  height: 4px;
+  background: linear-gradient(90deg, transparent, var(--oc));
+  box-shadow: 0 0 10px var(--oc);
+  transform: translateY(-50%);
+}
+
+.outcome__headline::before {
+  right: calc(100% + 1.2rem);
+  background: linear-gradient(90deg, transparent, var(--oc));
+}
+
+.outcome__headline::after {
+  left: calc(100% + 1.2rem);
+  background: linear-gradient(90deg, var(--oc), transparent);
+}
+
+.outcome__sub {
+  font-family: var(--font-arcade);
+  font-size: clamp(0.4rem, 1.3vw, 0.7rem);
+  letter-spacing: 0.16em;
+  color: var(--text-cream);
+  text-shadow: 2px 2px 0 #000;
+  animation: outcome-sub-in 0.4s ease 0.25s both;
+}
+
+@keyframes outcome-dim-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes outcome-lines-in {
+  to {
+    opacity: 0.16;
+  }
+}
+
+@keyframes outcome-lines-drift-a {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 200px 0;
+  }
+}
+
+@keyframes outcome-lines-drift-b {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: -200px 0;
+  }
+}
+
+@keyframes outcome-slam {
+  0% {
+    opacity: 0;
+    transform: scale(2.1);
+    filter: blur(6px);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(0.94);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes outcome-pulse {
+  0%,
+  100% {
+    text-shadow:
+      4px 4px 0 #000,
+      0 0 18px var(--oc),
+      0 0 38px var(--oc-deep);
+  }
+  50% {
+    text-shadow:
+      4px 4px 0 #000,
+      0 0 26px var(--oc),
+      0 0 60px var(--oc);
+  }
+}
+
+@keyframes outcome-sub-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

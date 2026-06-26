@@ -88,9 +88,15 @@
 ### Overlay rendering (`apps/overlay`)
 
 - Subscribes to WebSocket; no direct `@21twitch/core` import
-- Renders hands, phase, vote bars, result banner
-- `Card` component is theme-ready (`data-theme-asset-base`)
-- Transparent 16:9 layout for OBS Browser Source
+- Layered scene: table background → ambient glow → hands/cards → slim HUD → vote panel → event FX → result banner → neon outer frame
+- Live `GAME_EVENT`s carry a monotonic client `seq` (assigned in `useGameSocket`); `useOverlayVisuals` and `useOverlaySounds` track the last seq so replays/capped logs never re-fire
+- `useOverlayVisuals` maps events (`CARD_DEALT`, `DEALER_REVEALED`, `PLAYER_BUST`, `ROUND_FINISHED`, vote events) to deal/flip/bust/win animations
+- Dealer reveal is paced client-side: on `DEALER_REVEALED` the hole card flips, then extra dealer cards are revealed one-by-one (`dealerVisibleCount`); the dealer total builds progressively via `utils/score.ts`
+- Vote resolution animates the winning option expanding to push the losing option out (`VotePanel` winner/out states)
+- `useOverlaySounds` + `audio/sound-engine.ts` synthesize subtle cues via WebAudio (no asset files); mute persists to `localStorage`
+- Minimal HUD: round id, phase, connection dot — heavier dashboards intentionally removed for small-on-stream readability
+- `Card` component is theme-ready (`data-theme-asset-base`); CSS-rendered faces/backs today
+- Transparent 16:9 layout for OBS Browser Source (1920×1080)
 - Reconnect with exponential backoff (cap 10s)
 
 ### Admin control (`apps/admin`)

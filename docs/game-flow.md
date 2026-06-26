@@ -70,11 +70,17 @@ The dealer **stands on all 17s**, including soft 17 (e.g. Ace + 6 = 17). The dea
 
 ## Round break / continuous play
 
-After `ROUND_FINISHED`, server enters `COOLDOWN`:
+After `ROUND_FINISHED`, server enters `COOLDOWN` and schedules the next round:
 
-| Mode | Behavior |
-|------|----------|
-| Continuous play **off** (default) | Wait `defaultRoundBreakSeconds` (30s), then reset to `IDLE`. Streamer starts manually. |
-| Continuous play **on** | Wait `continuousPlayDelaySeconds` (3s), then auto `startRound()`. |
+```
+nextRoundDelay = getRoundEndVisualDurationMs(...) + restartDelay
+```
 
-Timers are cleared on reset. A new round cannot start while another is in progress.
+| Mode | `restartDelay` |
+|------|----------------|
+| Continuous play **off** | `defaultRoundBreakSeconds` (30s) |
+| Continuous play **on** | `continuousPlayDelaySeconds` (3s) |
+
+Both modes auto-start the next round after the overlay result sequence finishes plus the configured delay. Timers are cleared on reset. A new round cannot start while another is in progress.
+
+Shared overlay timing lives in `packages/shared/src/timing/overlay-timeline.ts`.
